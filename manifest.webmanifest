@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Achadinhos IA — Beta",
   "short_name": "Achadinhos Beta",
-  "description": "Ambiente exclusivo de testes da versão 7.1.",
+  "description": "Ambiente exclusivo de testes da versão 7.3.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

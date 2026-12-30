@@ -2325,6 +2325,9 @@ var VOZES = Object.freeze({
     idioma: "pt-BR",
     descricao: "Voz masculina neutra e equilibrada. Boa para tutoriais e conte\xFAdo geral."
   },
+  bella: { id: "af_bella", nome: "Bella", genero: "feminina", idioma: "en-US", descricao: "Timbre experimental com fonemização em português." },
+  heart: { id: "af_heart", nome: "Heart", genero: "feminina", idioma: "en-US", descricao: "Timbre experimental com fonemização em português." },
+  nicole: { id: "af_nicole", nome: "Nicole", genero: "feminina", idioma: "en-US", descricao: "Timbre experimental com fonemização em português." },
   santa: {
     id: "pm_santa",
     nome: "Santa",
@@ -2744,7 +2747,7 @@ self.onmessage = async ({ data }) => {
   try {
     const text = String(data.text || "").trim();
     if (!text || text.length > 1800) throw new Error("Use um roteiro de at\xE9 1800 caracteres.");
-    if (!["dora", "alex"].includes(data.voice)) throw new Error("Voz inv\xE1lida.");
+    if (!Object.hasOwn(VOZES,data.voice)) throw new Error("Voz inv\xE1lida.");
     if (!model) {
       tell("Preparando a IA de voz. Na primeira vez, aguarde o download\u2026");
       model = await Vozz.carregar({ dispositivo: "wasm", precisao: "q8", aoProgredir: (p) => {
@@ -2752,13 +2755,14 @@ self.onmessage = async ({ data }) => {
         else if (p.status === "done") tell("Preparando modelo de voz\u2026");
       } });
     }
+    const speed=[0.9,1.04,1.15].includes(data.speed)?data.speed:1.04;
     tell("Gerando a narra\xE7\xE3o no celular\u2026");
     const pieces = [], segments = [];
     const phrases = data.timedCaptions ? captionPhrases(text) : [text];
     let cursor = 0;
     for (const phrase of phrases) {
       let start = null, end = null;
-      for await (const parte of model.falarEmFluxo(phrase, { voz: data.voice, velocidade: 1.04 })) {
+      for await (const parte of model.falarEmFluxo(phrase, { voz: data.voice, velocidade: speed })) {
         if (!parte.audio?.amostras?.length) continue;
         if (pieces.length) cursor += 0.06;
         if (start === null) start = cursor;
